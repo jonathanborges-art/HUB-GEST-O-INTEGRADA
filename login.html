@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Entrar | HUB Gestão Integrada</title>
+    <meta name="description" content="Acesse o painel da sua operação na HUB Gestão Integrada." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=4" />
+    <style>
+      .login-section {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 140px 24px 60px;
+        background: var(--paper);
+      }
+      .login-card {
+        width: 100%;
+        max-width: 420px;
+        text-align: center;
+      }
+      .login-card .eyebrow { display: block; text-align: center; }
+      .login-card h1 {
+        font-size: clamp(28px, 5vw, 36px);
+        max-width: none;
+        text-align: center;
+      }
+      .login-card > p {
+        color: var(--muted);
+        margin-bottom: 26px;
+      }
+      .lead-form.login-form { text-align: left; }
+      .lead-form.login-form input[type="email"],
+      .lead-form.login-form input[type="password"] {
+        font-family: inherit;
+      }
+      .form-message {
+        display: none;
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .form-message.error {
+        display: block;
+        background: rgba(159, 107, 79, 0.14);
+        color: var(--clay);
+      }
+      .form-message.success {
+        display: block;
+        background: rgba(23, 53, 45, 0.1);
+        color: var(--forest);
+      }
+      .login-links {
+        margin-top: 18px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .login-links a {
+        color: var(--forest);
+        font-weight: 800;
+      }
+      .login-hint {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px dashed var(--line);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      button[disabled] { opacity: 0.6; cursor: default; }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="HUB Gestão Integrada">
+        <span class="brand-mark">HUB</span>
+        <span>Gestão Integrada</span>
+      </a>
+      <nav aria-label="Navegação principal">
+        <a href="index.html#metodo">Método</a>
+        <a href="index.html#solucoes">Soluções</a>
+        <a href="index.html#planos">Planos</a>
+        <a href="index.html#faq">FAQ</a>
+      </nav>
+      <a class="header-cta" href="index.html#diagnostico">Agendar diagnóstico</a>
+    </header>
+
+    <main>
+      <section class="login-section">
+        <div class="login-card">
+          <p class="eyebrow">Área do cliente</p>
+          <h1>Acesse o painel da sua operação</h1>
+          <p>Entre com o e-mail e senha cadastrados para abrir o Hub Gestão Integrada.</p>
+
+          <form class="lead-form login-form" id="loginForm">
+            <label>
+              E-mail
+              <input type="email" name="email" placeholder="voce@suaempresa.com.br" required />
+            </label>
+            <label>
+              Senha
+              <input type="password" name="senha" placeholder="••••••••" required />
+            </label>
+            <div class="form-message" id="formMessage"></div>
+            <button type="submit" id="submitBtn">Entrar</button>
+          </form>
+
+          <p class="login-links">
+            Ainda não tem acesso? <a href="https://hub-gestao-integrada.onrender.com/criar-conta">Criar conta grátis</a>
+          </p>
+          <p class="login-hint">
+            Conta de demonstração: <strong>jonathan@clinicavitoria.com.br</strong> — senha <strong>clinica123</strong>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <strong>HUB Gestão Integrada</strong>
+      <span>Gestão de empresas com método, indicadores e execução.</span>
+      <a href="index.html#diagnostico">Falar com a HUB</a>
+    </footer>
+
+    <script>
+      var APP_URL = 'https://hub-gestao-integrada.onrender.com';
+
+      var form = document.getElementById('loginForm');
+      var msg = document.getElementById('formMessage');
+      var btn = document.getElementById('submitBtn');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        msg.className = 'form-message';
+        msg.textContent = '';
+        btn.disabled = true;
+        btn.textContent = 'Entrando...';
+
+        var email = form.email.value.trim();
+        var senha = form.senha.value;
+
+        fetch(APP_URL + '/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, senha: senha }),
+        })
+          .then(function (res) {
+            return res.json().then(function (data) {
+              return { ok: res.ok, data: data };
+            });
+          })
+          .then(function (result) {
+            if (!result.ok) {
+              throw new Error(result.data.error || 'Não foi possível entrar.');
+            }
+            msg.className = 'form-message success';
+            msg.textContent = 'Login confirmado! Redirecionando...';
+            var token = encodeURIComponent(result.data.token);
+            window.location.href = APP_URL + '/app?token=' + token;
+          })
+          .catch(function (err) {
+            msg.className = 'form-message error';
+            msg.textContent = err.message || 'E-mail ou senha inválidos.';
+            btn.disabled = false;
+            btn.textContent = 'Entrar';
+          });
+      });
+    </script>
+  </body>
+</html>
