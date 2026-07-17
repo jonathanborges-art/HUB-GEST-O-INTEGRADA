@@ -85,6 +85,26 @@ nav a:hover {
   color: #fff;
 }
 
+.header-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.header-login:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
 .header-cta,
 .primary-button,
 .secondary-button,
